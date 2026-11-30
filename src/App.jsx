@@ -171,7 +171,8 @@ function App() {
     phoneNumber: '',
     helpWith: ['More Sales & Orders'],
     email: '',
-    websiteOrSocial: '',
+    website: '',
+    instagram: '',
     brandStage: '',
     projectDetails: ''
   });
@@ -216,12 +217,22 @@ function App() {
       formDataToSend.append("subject", `New Brand Inquiry: ${formData.businessName || 'Brand'} - ${formData.contactPerson || 'Lead'}`);
       formDataToSend.append("from_name", "DotGanga Website Form");
       
+      const formattedWebsite = formData.website?.trim()
+        ? (formData.website.startsWith('http://') || formData.website.startsWith('https://')
+            ? formData.website
+            : (formData.website.startsWith('www.') ? `https://${formData.website}` : `https://www.${formData.website}`))
+        : '';
+      const formattedInstagram = formData.instagram?.trim()
+        ? (formData.instagram.startsWith('@') ? formData.instagram : `@${formData.instagram}`)
+        : '';
+
       formDataToSend.append("Brand / Business Name", formData.businessName);
       formDataToSend.append("Contact Person", formData.contactPerson);
       formDataToSend.append("WhatsApp / Phone", formData.phoneNumber);
       formDataToSend.append("Email Address", formData.email);
       formDataToSend.append("Goals / Services Needed", (formData.helpWith && formData.helpWith.length > 0) ? formData.helpWith.join(', ') : 'Not specified');
-      formDataToSend.append("Instagram / Store Link", formData.websiteOrSocial || 'Not provided');
+      formDataToSend.append("Website", formattedWebsite);
+      formDataToSend.append("Instagram", formattedInstagram);
       formDataToSend.append("Current Brand Stage", formData.brandStage || 'Not specified');
       formDataToSend.append("Project Note / Goal", formData.projectDetails || 'None');
 
@@ -240,7 +251,8 @@ function App() {
           phoneNumber: '',
           helpWith: ['More Sales & Orders'],
           email: '',
-          websiteOrSocial: '',
+          website: '',
+          instagram: '',
           brandStage: '',
           projectDetails: ''
         });
@@ -939,27 +951,47 @@ function App() {
                     />
                   </div>
 
-                  <div className="input-group">
-                    <label htmlFor="websiteOrSocial">WEBSITE OR INSTAGRAM <span className="label-optional">(Optional)</span></label>
-                    <input
-                      type="text"
-                      id="websiteOrSocial"
-                      name="websiteOrSocial"
-                      value={formData.websiteOrSocial}
-                      onChange={handleInputChange}
-                      placeholder="e.g. yourbrand.com or @yourbrand"
-                    />
+                  <div className="input-row">
+                    <div className="input-group">
+                      <label htmlFor="website">WEBSITE *</label>
+                      <div className="input-prefix-wrapper">
+                        <span className="input-prefix">www.</span>
+                        <input
+                          type="text"
+                          id="website"
+                          name="website"
+                          value={formData.website}
+                          onChange={handleInputChange}
+                          placeholder="yourbrand.com"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="input-group">
+                      <label htmlFor="instagram">INSTAGRAM *</label>
+                      <div className="input-prefix-wrapper">
+                        <span className="input-prefix">@</span>
+                        <input
+                          type="text"
+                          id="instagram"
+                          name="instagram"
+                          value={formData.instagram}
+                          onChange={handleInputChange}
+                          placeholder="yourhandle"
+                          required
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="input-group">
-                    <label>APPROXIMATE BUDGET / STAGE <span className="label-optional">(Optional)</span></label>
+                    <label>APPROXIMATE BUDGET / STAGE *</label>
                     <div className="stage-chips-grid">
                       {[
-                        { id: 'under50k', label: 'Under ₹50K', sub: 'Early Stage' },
                         { id: '50k-150k', label: '₹50K – ₹1.5L', sub: 'Growth' },
                         { id: '150k-300k', label: '₹1.5L – ₹3L', sub: 'Scale' },
                         { id: '300k-plus', label: '₹3L+', sub: 'Established' },
-                        { id: 'discuss', label: 'Let’s Discuss', sub: 'Flexible' },
                       ].map((stage) => {
                         const isSelected = formData.brandStage === stage.label;
                         return (
@@ -978,7 +1010,7 @@ function App() {
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="projectDetails">PROJECT BRIEF / GOALS <span className="label-optional">(Optional)</span></label>
+                    <label htmlFor="projectDetails">PROJECT BRIEF / GOALS *</label>
                     <textarea
                       id="projectDetails"
                       name="projectDetails"
@@ -987,6 +1019,7 @@ function App() {
                       onChange={handleInputChange}
                       placeholder="Share any specific goals, timelines, or requirements..."
                       rows={3}
+                      required
                     />
                   </div>
 
@@ -1001,7 +1034,15 @@ function App() {
                     <button
                       type="submit"
                       className="btn-form-submit"
-                      disabled={isSubmitting || !formData.email || !formData.email.includes('@')}
+                      disabled={
+                        isSubmitting ||
+                        !formData.email ||
+                        !formData.email.includes('@') ||
+                        !formData.website?.trim() ||
+                        !formData.instagram?.trim() ||
+                        !formData.brandStage ||
+                        !formData.projectDetails?.trim()
+                      }
                     >
                       {isSubmitting ? 'Submitting...' : 'Submit Request →'}
                     </button>
