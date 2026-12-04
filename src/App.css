@@ -2758,3 +2758,13 @@
   color: #71717a;
   margin-top: 0.15rem;
 }
+
+.form-submit-error {
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  border: 2px solid var(--accent-red);
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.92rem;
+  font-weight: 600;
+}

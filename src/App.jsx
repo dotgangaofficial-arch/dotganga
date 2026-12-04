@@ -151,6 +151,25 @@ const helpOptions = [
   { name: 'Search & Organic SEO', img: seoImg, activeImg: seoActiveImg }
 ];
 
+const budgetStages = [
+  { id: '50k-150k', label: '₹50K – ₹1.5L', sub: 'Growth' },
+  { id: '150k-300k', label: '₹1.5L – ₹3L', sub: 'Scale' },
+  { id: '300k-plus', label: '₹3L+', sub: 'Established' },
+];
+
+const initialFormData = {
+  businessName: '',
+  contactPerson: '',
+  phoneNumber: '',
+  helpWith: ['More Sales & Orders'],
+  email: '',
+  website: '',
+  instagram: '',
+  brandStage: '',
+  projectDetails: '',
+  botcheck: false
+};
+
 function App() {
   const [index, setIndex] = React.useState(0);
   const [activeVideo, setActiveVideo] = React.useState(reelsData[0].video);
@@ -165,29 +184,22 @@ function App() {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
-  const [formData, setFormData] = React.useState({
-    businessName: '',
-    contactPerson: '',
-    phoneNumber: '',
-    helpWith: ['More Sales & Orders'],
-    email: '',
-    website: '',
-    instagram: '',
-    brandStage: '',
-    projectDetails: ''
-  });
+  const [formData, setFormData] = React.useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitSuccess, setSubmitSuccess] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState('');
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
+    if (submitError) setSubmitError('');
     setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: type === 'checkbox' ? checked : value
     }));
   };
 
   const handleHelpToggle = (option) => {
+    if (submitError) setSubmitError('');
     setFormData((prev) => {
       const current = prev.helpWith || [];
       const updated = current.includes(option)
@@ -201,6 +213,7 @@ function App() {
   };
 
   const handleStageSelect = (stage) => {
+    if (submitError) setSubmitError('');
     setFormData((prev) => ({
       ...prev,
       brandStage: prev.brandStage === stage ? '' : stage
@@ -210,59 +223,79 @@ function App() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("access_key", "48456eb3-8e98-4189-8c0e-dace94934ae7");
-      formDataToSend.append("subject", `New Brand Inquiry: ${formData.businessName || 'Brand'} - ${formData.contactPerson || 'Lead'}`);
-      formDataToSend.append("from_name", "DotGanga Website Form");
-      
-      const formattedWebsite = formData.website?.trim()
-        ? (formData.website.startsWith('http://') || formData.website.startsWith('https://')
-            ? formData.website
-            : (formData.website.startsWith('www.') ? `https://${formData.website}` : `https://www.${formData.website}`))
-        : '';
-      const formattedInstagram = formData.instagram?.trim()
-        ? (formData.instagram.startsWith('@') ? formData.instagram : `@${formData.instagram}`)
+      const businessName = formData.businessName.trim();
+      const contactPerson = formData.contactPerson.trim();
+      const phoneNumber = formData.phoneNumber.trim();
+      const email = formData.email.trim();
+      const rawWebsite = formData.website.trim();
+      const rawInstagram = formData.instagram.trim();
+      const projectDetails = formData.projectDetails.trim();
+
+      const formattedWebsite = rawWebsite
+        ? (/^https?:\/\//i.test(rawWebsite)
+            ? rawWebsite
+            : (/^www\./i.test(rawWebsite) ? `https://${rawWebsite}` : `https://www.${rawWebsite}`))
         : '';
 
-      formDataToSend.append("Brand / Business Name", formData.businessName);
-      formDataToSend.append("Contact Person", formData.contactPerson);
-      formDataToSend.append("WhatsApp / Phone", formData.phoneNumber);
-      formDataToSend.append("Email Address", formData.email);
-      formDataToSend.append("Goals / Services Needed", (formData.helpWith && formData.helpWith.length > 0) ? formData.helpWith.join(', ') : 'Not specified');
-      formDataToSend.append("Website", formattedWebsite);
-      formDataToSend.append("Instagram", formattedInstagram);
-      formDataToSend.append("Current Brand Stage", formData.brandStage || 'Not specified');
-      formDataToSend.append("Project Note / Goal", formData.projectDetails || 'None');
+      const formattedInstagram = rawInstagram
+        ? (/^https?:\/\//i.test(rawInstagram)
+            ? rawInstagram
+            : (/instagram\.com\//i.test(rawInstagram)
+                ? `https://${rawInstagram}`
+                : (rawInstagram.startsWith('@') ? rawInstagram : `@${rawInstagram}`)))
+        : '';
+
+      const matchedStage = budgetStages.find((s) => s.label === formData.brandStage);
+      const formattedBudgetStage = matchedStage
+        ? `${matchedStage.label} (${matchedStage.sub})`
+        : (formData.brandStage || 'Not specified');
+
+      const servicesNeeded =
+        formData.helpWith && formData.helpWith.length > 0
+          ? formData.helpWith.join(', ')
+          : 'Not specified';
+
+      const payload = {
+        access_key: "48456eb3-8e98-4189-8c0e-dace94934ae7",
+        subject: `New Brand Inquiry: ${businessName || 'Brand'} - ${contactPerson || 'Lead'}`,
+        from_name: "DotGanga Website Form",
+        name: contactPerson,
+        email,
+        replyto: email,
+        botcheck: formData.botcheck,
+        brand_business_name: businessName,
+        phone_whatsapp: phoneNumber,
+        services_needed: servicesNeeded,
+        website: formattedWebsite,
+        instagram: formattedInstagram,
+        approximate_budget_stage: formattedBudgetStage,
+        project_brief_goals: projectDetails
+      };
 
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        body: formDataToSend
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify(payload)
       });
 
       const data = await response.json();
-      if (data.success) {
+      if (response.ok && data.success) {
         setSubmitSuccess(true);
         setCurrentStep(1);
-        setFormData({
-          businessName: '',
-          contactPerson: '',
-          phoneNumber: '',
-          helpWith: ['More Sales & Orders'],
-          email: '',
-          website: '',
-          instagram: '',
-          brandStage: '',
-          projectDetails: ''
-        });
+        setFormData(initialFormData);
       } else {
         console.error("Web3Forms response:", data);
-        setSubmitSuccess(true);
+        setSubmitError(data.message || "Unable to submit your request right now. Please try again.");
       }
     } catch (err) {
       console.error("Form submission error:", err);
-      setSubmitSuccess(true);
+      setSubmitError("Network error while submitting. Please check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -842,6 +875,16 @@ function App() {
             </div>
           ) : (
             <form className="conversational-form" onSubmit={handleFormSubmit}>
+              <input
+                type="checkbox"
+                name="botcheck"
+                checked={formData.botcheck}
+                onChange={handleInputChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ display: 'none' }}
+              />
               {/* Step Indicator */}
               <div className="form-step-indicator">
                 <div className={`step-dot ${currentStep === 1 ? 'active' : ''}`} />
@@ -988,11 +1031,7 @@ function App() {
                   <div className="input-group">
                     <label>APPROXIMATE BUDGET / STAGE *</label>
                     <div className="stage-chips-grid">
-                      {[
-                        { id: '50k-150k', label: '₹50K – ₹1.5L', sub: 'Growth' },
-                        { id: '150k-300k', label: '₹1.5L – ₹3L', sub: 'Scale' },
-                        { id: '300k-plus', label: '₹3L+', sub: 'Established' },
-                      ].map((stage) => {
+                      {budgetStages.map((stage) => {
                         const isSelected = formData.brandStage === stage.label;
                         return (
                           <button
@@ -1023,6 +1062,12 @@ function App() {
                     />
                   </div>
 
+                  {submitError && (
+                    <div className="form-submit-error" role="alert">
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="form-actions-bottom">
                     <button
                       type="button"
@@ -1036,8 +1081,7 @@ function App() {
                       className="btn-form-submit"
                       disabled={
                         isSubmitting ||
-                        !formData.email ||
-                        !formData.email.includes('@') ||
+                        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) ||
                         !formData.website?.trim() ||
                         !formData.instagram?.trim() ||
                         !formData.brandStage ||
