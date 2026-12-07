@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import '../App.css';
 import './ThankYou.css';
 
@@ -7,13 +7,8 @@ import './ThankYou.css';
 import logo from '../assets/images/dotgangalogo.webp';
 import dotSocial from '../assets/images/dotsocial.webp';
 import digitalPren from '../assets/images/digitalpren.webp';
-import whatsappIcon from '../assets/whatsapp-svgrepo-com.svg';
 
 export default function ThankYou() {
-  const location = useLocation();
-  const submissionMeta = location.state || null;
-  const rawPhone = '919772212226';
-
   useEffect(() => {
     const previousTitle = document.title;
     document.title = 'Thank You | DotGanga';
@@ -21,10 +16,6 @@ export default function ThankYou() {
       document.title = previousTitle;
     };
   }, []);
-
-  const whatsappText = submissionMeta?.businessName
-    ? `Hi DotGanga, I just submitted an inquiry for ${submissionMeta.businessName} and would love to connect.`
-    : 'Hi DotGanga, I just submitted the project inquiry form on your website.';
 
   return (
     <div className="thankyou-page-wrapper">
@@ -53,75 +44,10 @@ export default function ThankYou() {
             </svg>
           </div>
 
-          <div className="thankyou-tag-badge">
-            <span className="thankyou-badge-dot"></span>
-            INQUIRY RECEIVED
-          </div>
-
-          <h1 className="thankyou-title">
-            Thank You{submissionMeta?.contactPerson ? `, ${submissionMeta.contactPerson}` : ''}!{' '}
-            <span className="text-red-accent">We’ve Got Your Brief.</span>
-          </h1>
-
+          <h1 className="thankyou-title">Thank You!</h1>
           <p className="thankyou-subtitle">
-            Your project details have been submitted successfully. Our strategy team will review your brand goals and reach out within <strong>24 hours</strong>.
+            Your details have been submitted successfully. We will get in touch with you shortly.
           </p>
-
-          {(submissionMeta?.businessName || submissionMeta?.servicesNeeded || submissionMeta?.budgetStage) && (
-            <div className="thankyou-summary-box">
-              {submissionMeta.businessName && (
-                <div className="thankyou-summary-item">
-                  <span className="summary-label">Brand</span>
-                  <span className="summary-value">{submissionMeta.businessName}</span>
-                </div>
-              )}
-              {submissionMeta.servicesNeeded && (
-                <div className="thankyou-summary-item">
-                  <span className="summary-label">Focus Areas</span>
-                  <span className="summary-value">{submissionMeta.servicesNeeded}</span>
-                </div>
-              )}
-              {submissionMeta.budgetStage && (
-                <div className="thankyou-summary-item">
-                  <span className="summary-label">Budget / Stage</span>
-                  <span className="summary-value">{submissionMeta.budgetStage}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="thankyou-next-steps">
-            <div className="next-step-card">
-              <span className="next-step-num">01</span>
-              <h3>Brand &amp; Audit Review</h3>
-              <p>We review your website, Instagram presence, and current growth bottlenecks.</p>
-            </div>
-            <div className="next-step-card">
-              <span className="next-step-num">02</span>
-              <h3>WhatsApp / Call Scheduling</h3>
-              <p>Our team connects with you to lock in a quick discovery call slot.</p>
-            </div>
-            <div className="next-step-card">
-              <span className="next-step-num">03</span>
-              <h3>Actionable Roadmap</h3>
-              <p>We walk through tailored creative, ad, and growth recommendations for your brand.</p>
-            </div>
-          </div>
-
-          <div className="thankyou-actions">
-            <Link to="/" className="btn-thankyou-home">
-              ← Back to Home
-            </Link>
-            <a
-              href={`https://wa.me/${rawPhone}?text=${encodeURIComponent(whatsappText)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-thankyou-whatsapp"
-            >
-              <img src={whatsappIcon} alt="" className="thankyou-whatsapp-icon" />
-              Fast-Track on WhatsApp
-            </a>
-          </div>
         </section>
       </main>
 
