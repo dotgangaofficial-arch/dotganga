@@ -397,16 +397,15 @@ function App() {
         subject: `New Brand Inquiry: ${businessName || 'Brand'} - ${contactPerson || 'Lead'}`,
         from_name: "DotGanga Website Form",
         name: contactPerson,
-        email,
-        replyto: email,
+        ...(email ? { email, replyto: email } : {}),
         botcheck: formData.botcheck,
         brand_business_name: businessName,
         phone_whatsapp: phoneNumber,
         services_needed: servicesNeeded,
-        website: formattedWebsite,
+        website: formattedWebsite || 'Not provided',
         instagram: formattedInstagram,
         approximate_budget_stage: formattedBudgetStage,
-        project_brief_goals: projectDetails
+        project_brief_goals: projectDetails || 'Not provided'
       };
 
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -1085,7 +1084,7 @@ function App() {
                   </div>
 
                   <div className="input-group">
-                    <label>WHAT DO YOU NEED HELP WITH? * <span className="label-optional">(Select any)</span></label>
+                    <label>WHAT DO YOU NEED HELP WITH? <span className="label-optional">(Optional)</span></label>
                     <div className="help-cards-grid">
                       {helpOptions.map((option) => {
                         const isSelected = (formData.helpWith || []).includes(option.name);
@@ -1110,14 +1109,14 @@ function App() {
 
                   <div className="form-actions-bottom">
                     <span className="auto-next-hint">
-                      {formData.businessName && formData.contactPerson && formData.phoneNumber.replace(/\D/g, '').length >= 10 && (formData.helpWith || []).length > 0
+                      {formData.businessName.trim() && formData.contactPerson.trim() && formData.phoneNumber.replace(/\D/g, '').length >= 10
                         ? "✓ Ready to proceed" 
-                        : "Complete the fields above to continue"}
+                        : "Complete the required fields above to continue"}
                     </span>
                     <button 
                       type="button" 
                       className="btn-form-next"
-                      disabled={!(formData.businessName && formData.contactPerson && formData.phoneNumber.replace(/\D/g, '').length >= 10 && (formData.helpWith || []).length > 0)}
+                      disabled={!(formData.businessName.trim() && formData.contactPerson.trim() && formData.phoneNumber.replace(/\D/g, '').length >= 10)}
                       onClick={handleNextStep}
                     >
                       Next Step →
@@ -1130,7 +1129,7 @@ function App() {
                   <p className="form-step-subtitle">A few quick details to help us prepare for our discussion</p>
 
                   <div className="input-group">
-                    <label htmlFor="email">EMAIL ADDRESS *</label>
+                    <label htmlFor="email">EMAIL ADDRESS <span className="label-optional">(Optional)</span></label>
                     <input
                       type="email"
                       id="email"
@@ -1140,13 +1139,12 @@ function App() {
                       onFocus={() => handleFieldFocus('email', 2)}
                       onBlur={(e) => handleFieldBlur('email', 2, e.target.value)}
                       placeholder="you@yourbrand.com"
-                      required
                     />
                   </div>
 
                   <div className="input-row">
                     <div className="input-group">
-                      <label htmlFor="website">WEBSITE *</label>
+                      <label htmlFor="website">WEBSITE <span className="label-optional">(Optional)</span></label>
                       <div className="input-prefix-wrapper">
                         <span className="input-prefix">www.</span>
                         <input
@@ -1158,7 +1156,6 @@ function App() {
                           onFocus={() => handleFieldFocus('website', 2)}
                           onBlur={(e) => handleFieldBlur('website', 2, e.target.value)}
                           placeholder="yourbrand.com"
-                          required
                         />
                       </div>
                     </div>
@@ -1183,7 +1180,7 @@ function App() {
                   </div>
 
                   <div className="input-group">
-                    <label>APPROXIMATE BUDGET / STAGE *</label>
+                    <label>APPROXIMATE BUDGET / STAGE <span className="label-optional">(Optional)</span></label>
                     <div className="stage-chips-grid">
                       {budgetStages.map((stage) => {
                         const isSelected = formData.brandStage === stage.label;
@@ -1203,7 +1200,7 @@ function App() {
                   </div>
 
                   <div className="input-group">
-                    <label htmlFor="projectDetails">PROJECT BRIEF / GOALS *</label>
+                    <label htmlFor="projectDetails">PROJECT BRIEF / GOALS <span className="label-optional">(Optional)</span></label>
                     <textarea
                       id="projectDetails"
                       name="projectDetails"
@@ -1214,7 +1211,6 @@ function App() {
                       onBlur={(e) => handleFieldBlur('projectDetails', 2, e.target.value)}
                       placeholder="Share any specific goals, timelines, or requirements..."
                       rows={3}
-                      required
                     />
                   </div>
 
@@ -1237,11 +1233,8 @@ function App() {
                       className="btn-form-submit"
                       disabled={
                         isSubmitting ||
-                        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) ||
-                        !formData.website?.trim() ||
-                        !formData.instagram?.trim() ||
-                        !formData.brandStage ||
-                        !formData.projectDetails?.trim()
+                        (Boolean(formData.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) ||
+                        !formData.instagram?.trim()
                       }
                     >
                       {isSubmitting ? 'Submitting...' : 'Submit Request →'}
