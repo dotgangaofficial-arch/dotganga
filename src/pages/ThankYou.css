@@ -1,0 +1,259 @@
+/* Thank You Page Stylesheet - DotGanga Design Language */
+
+.thankyou-page-wrapper {
+  min-height: 100vh;
+  background-color: #ffffff;
+  background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #111827;
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.thankyou-main-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 4.5rem 2rem 6rem;
+  width: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thankyou-elevated-card {
+  width: 100%;
+  background: #ffffff;
+  border: 2px solid #1a1a1e;
+  border-radius: 28px;
+  padding: 3.5rem 3rem;
+  box-shadow: 8px 8px 0px #1a1a1e;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.thankyou-success-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  border: 2px solid #1a1a1e;
+  color: #15803d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 4px 4px 0px #1a1a1e;
+}
+
+.thankyou-success-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.thankyou-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: #ffffff;
+  border: 1.5px solid #1a1a1e;
+  color: #111827;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.08);
+}
+
+.thankyou-badge-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #16a34a;
+  border-radius: 50%;
+}
+
+.thankyou-title {
+  font-family: var(--heading);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1.12;
+  color: #111827;
+  letter-spacing: -0.8px;
+  margin: 0 0 1rem;
+  text-transform: uppercase;
+}
+
+.thankyou-subtitle {
+  font-size: 1.12rem;
+  color: #4b5563;
+  line-height: 1.65;
+  max-width: 640px;
+  margin: 0 0 2rem;
+}
+
+.thankyou-summary-box {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  background: #f9fafb;
+  border: 1.5px solid #1a1a1e;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.thankyou-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.summary-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+
+.summary-value {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #111827;
+  word-break: break-word;
+}
+
+.thankyou-next-steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+  text-align: left;
+}
+
+.next-step-card {
+  background: #f7f7f8;
+  border: 1.5px solid #1a1a1e;
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.next-step-num {
+  display: inline-block;
+  font-family: var(--heading);
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: #1a1a1e;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+}
+
+.next-step-card h3 {
+  font-family: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 0.35rem;
+}
+
+.next-step-card p {
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.thankyou-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-thankyou-home,
+.btn-thankyou-whatsapp {
+  font-family: var(--heading);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.9rem 1.85rem;
+  border-radius: 9999px;
+  border: 2px solid #1a1a1e;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  transition: all 0.2s ease;
+}
+
+.btn-thankyou-home {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 4px 4px 0px #1a1a1e;
+}
+
+.btn-thankyou-home:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1a1a1e;
+}
+
+.btn-thankyou-whatsapp {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 4px 4px 0px #1a1a1e;
+}
+
+.btn-thankyou-whatsapp:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1a1a1e;
+}
+
+.thankyou-whatsapp-icon {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 768px) {
+  .thankyou-main-container {
+    padding: 2.5rem 1.15rem 4rem;
+  }
+
+  .thankyou-elevated-card {
+    padding: 2.25rem 1.35rem;
+    border-radius: 22px;
+  }
+
+  .thankyou-title {
+    font-size: 2rem;
+  }
+
+  .thankyou-next-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .thankyou-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .btn-thankyou-home,
+  .btn-thankyou-whatsapp {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './App.css';
+import { trackPixelStandard, trackPixelCustom } from './utils/metaPixel';
 import avatar from './assets/images/avatar.webp';
 import logo from './assets/images/dotgangalogo.webp';
 import clapper from './assets/images/img-film-clapper.webp';
@@ -171,6 +172,7 @@ const initialFormData = {
 };
 
 function App() {
+  const navigate = useNavigate();
   const [index, setIndex] = React.useState(0);
   const [activeVideo, setActiveVideo] = React.useState(reelsData[0].video);
   const mockupVideoRef = React.useRef(null);
@@ -186,8 +188,52 @@ function App() {
   };
   const [formData, setFormData] = React.useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [submitSuccess, setSubmitSuccess] = React.useState(false);
   const [submitError, setSubmitError] = React.useState('');
+
+  const formTrackingRef = React.useRef({
+    started: false,
+    submitted: false,
+    abandonedSent: false,
+    lastStep: 1,
+    lastField: null,
+    filledFields: new Set()
+  });
+
+  const ensureFormStarted = (fieldName, step) => {
+    const tracker = formTrackingRef.current;
+    tracker.abandonedSent = false;
+    if (!tracker.started) {
+      tracker.started = true;
+      trackPixelCustom('FormStart', {
+        step,
+        first_field: fieldName
+      });
+    }
+  };
+
+  const handleFieldFocus = (fieldName, step) => {
+    ensureFormStarted(fieldName, step);
+    formTrackingRef.current.lastStep = step;
+    formTrackingRef.current.lastField = fieldName;
+    trackPixelCustom('FormFieldFocus', {
+      step,
+      field_name: fieldName
+    });
+  };
+
+  const handleFieldBlur = (fieldName, step, value) => {
+    const hasValue = Boolean(typeof value === 'string' ? value.trim() : value);
+    if (hasValue) {
+      formTrackingRef.current.filledFields.add(fieldName);
+    } else {
+      formTrackingRef.current.filledFields.delete(fieldName);
+    }
+    trackPixelCustom('FormFieldBlur', {
+      step,
+      field_name: fieldName,
+      has_value: hasValue
+    });
+  };
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -200,25 +246,113 @@ function App() {
 
   const handleHelpToggle = (option) => {
     if (submitError) setSubmitError('');
-    setFormData((prev) => {
-      const current = prev.helpWith || [];
-      const updated = current.includes(option)
-        ? current.filter((item) => item !== option)
-        : [...current, option];
-      return {
-        ...prev,
-        helpWith: updated
-      };
+    ensureFormStarted('helpWith', 1);
+    formTrackingRef.current.lastStep = 1;
+    formTrackingRef.current.lastField = 'helpWith';
+
+    const current = formData.helpWith || [];
+    const isSelecting = !current.includes(option);
+    const updated = isSelecting
+      ? [...current, option]
+      : current.filter((item) => item !== option);
+
+    if (updated.length > 0) {
+      formTrackingRef.current.filledFields.add('helpWith');
+    } else {
+      formTrackingRef.current.filledFields.delete('helpWith');
+    }
+
+    trackPixelCustom('FormOptionSelect', {
+      step: 1,
+      field_name: 'helpWith',
+      option,
+      selected: isSelecting
     });
+
+    setFormData((prev) => ({
+      ...prev,
+      helpWith: updated
+    }));
   };
 
   const handleStageSelect = (stage) => {
     if (submitError) setSubmitError('');
+    ensureFormStarted('brandStage', 2);
+    formTrackingRef.current.lastStep = 2;
+    formTrackingRef.current.lastField = 'brandStage';
+
+    const isSelecting = formData.brandStage !== stage;
+    const matchedStage = budgetStages.find((s) => s.label === stage);
+    const stageLabel = matchedStage ? `${matchedStage.label} (${matchedStage.sub})` : stage;
+
+    if (isSelecting) {
+      formTrackingRef.current.filledFields.add('brandStage');
+    } else {
+      formTrackingRef.current.filledFields.delete('brandStage');
+    }
+
+    trackPixelCustom('FormOptionSelect', {
+      step: 2,
+      field_name: 'brandStage',
+      option: stageLabel,
+      selected: isSelecting
+    });
+
     setFormData((prev) => ({
       ...prev,
-      brandStage: prev.brandStage === stage ? '' : stage
+      brandStage: isSelecting ? stage : ''
     }));
   };
+
+  const handleNextStep = () => {
+    formTrackingRef.current.lastStep = 2;
+    formTrackingRef.current.abandonedSent = false;
+    const servicesNeeded =
+      formData.helpWith && formData.helpWith.length > 0
+        ? formData.helpWith.join(', ')
+        : 'Not specified';
+    trackPixelCustom('FormStep1Completed', {
+      services_needed: servicesNeeded,
+      service_count: (formData.helpWith || []).length
+    });
+    setCurrentStep(2);
+  };
+
+  const handlePrevStep = () => {
+    formTrackingRef.current.lastStep = 1;
+    trackPixelCustom('FormStepBack', {
+      from_step: 2,
+      to_step: 1
+    });
+    setCurrentStep(1);
+  };
+
+  React.useEffect(() => {
+    const fireAbandoned = () => {
+      const tracker = formTrackingRef.current;
+      if (!tracker.started || tracker.submitted || tracker.abandonedSent) return;
+      tracker.abandonedSent = true;
+      trackPixelCustom('FormAbandoned', {
+        last_step: tracker.lastStep,
+        last_field: tracker.lastField || 'none',
+        filled_fields: Array.from(tracker.filledFields).join(', ') || 'none',
+        filled_count: tracker.filledFields.size
+      });
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        fireAbandoned();
+      }
+    };
+
+    window.addEventListener('pagehide', fireAbandoned);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', fireAbandoned);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -286,15 +420,37 @@ function App() {
 
       const data = await response.json();
       if (response.ok && data.success) {
-        setSubmitSuccess(true);
+        formTrackingRef.current.submitted = true;
+        trackPixelStandard('Lead', {
+          content_name: 'DotGanga Brand Inquiry',
+          services_needed: servicesNeeded,
+          budget_stage: formattedBudgetStage
+        });
         setCurrentStep(1);
         setFormData(initialFormData);
+        navigate('/thank-you', {
+          state: {
+            businessName,
+            contactPerson,
+            servicesNeeded,
+            budgetStage: formattedBudgetStage
+          }
+        });
       } else {
         console.error("Web3Forms response:", data);
+        const reason = data.message || `http_${response.status}`;
+        trackPixelCustom('FormSubmitError', {
+          step: 2,
+          reason
+        });
         setSubmitError(data.message || "Unable to submit your request right now. Please try again.");
       }
     } catch (err) {
       console.error("Form submission error:", err);
+      trackPixelCustom('FormSubmitError', {
+        step: 2,
+        reason: 'network_error'
+      });
       setSubmitError("Network error while submitting. Please check your connection and try again.");
     } finally {
       setIsSubmitting(false);
@@ -860,21 +1016,7 @@ function App() {
           <div className="footer-form-logo-wrapper">
             <img src={logo} alt="DotGanga Logo" className="footer-form-logo" />
           </div>
-          {submitSuccess ? (
-            <div className="form-success-state">
-              <div className="success-icon-wrapper">
-                <svg viewBox="0 0 24 24" className="success-icon" fill="none" stroke="currentColor" strokeWidth="3">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <h3>Thank you!</h3>
-              <p>Your details have been submitted successfully. We will get in touch with you shortly.</p>
-              <button className="btn-cta" onClick={() => setSubmitSuccess(false)}>
-                Submit Another Request
-              </button>
-            </div>
-          ) : (
-            <form className="conversational-form" onSubmit={handleFormSubmit}>
+          <form className="conversational-form" onSubmit={handleFormSubmit}>
               <input
                 type="checkbox"
                 name="botcheck"
@@ -904,6 +1046,8 @@ function App() {
                       name="businessName"
                       value={formData.businessName}
                       onChange={handleInputChange}
+                      onFocus={() => handleFieldFocus('businessName', 1)}
+                      onBlur={(e) => handleFieldBlur('businessName', 1, e.target.value)}
                       placeholder="e.g. Acme, Velvet Skincare"
                       required
                     />
@@ -918,6 +1062,8 @@ function App() {
                         name="contactPerson"
                         value={formData.contactPerson}
                         onChange={handleInputChange}
+                        onFocus={() => handleFieldFocus('contactPerson', 1)}
+                        onBlur={(e) => handleFieldBlur('contactPerson', 1, e.target.value)}
                         placeholder="Your name"
                         required
                       />
@@ -930,6 +1076,8 @@ function App() {
                         name="phoneNumber"
                         value={formData.phoneNumber}
                         onChange={handleInputChange}
+                        onFocus={() => handleFieldFocus('phoneNumber', 1)}
+                        onBlur={(e) => handleFieldBlur('phoneNumber', 1, e.target.value)}
                         placeholder="+91 98765 43210"
                         required
                       />
@@ -970,7 +1118,7 @@ function App() {
                       type="button" 
                       className="btn-form-next"
                       disabled={!(formData.businessName && formData.contactPerson && formData.phoneNumber.replace(/\D/g, '').length >= 10 && (formData.helpWith || []).length > 0)}
-                      onClick={() => setCurrentStep(2)}
+                      onClick={handleNextStep}
                     >
                       Next Step →
                     </button>
@@ -989,6 +1137,8 @@ function App() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
+                      onFocus={() => handleFieldFocus('email', 2)}
+                      onBlur={(e) => handleFieldBlur('email', 2, e.target.value)}
                       placeholder="you@yourbrand.com"
                       required
                     />
@@ -1005,6 +1155,8 @@ function App() {
                           name="website"
                           value={formData.website}
                           onChange={handleInputChange}
+                          onFocus={() => handleFieldFocus('website', 2)}
+                          onBlur={(e) => handleFieldBlur('website', 2, e.target.value)}
                           placeholder="yourbrand.com"
                           required
                         />
@@ -1021,6 +1173,8 @@ function App() {
                           name="instagram"
                           value={formData.instagram}
                           onChange={handleInputChange}
+                          onFocus={() => handleFieldFocus('instagram', 2)}
+                          onBlur={(e) => handleFieldBlur('instagram', 2, e.target.value)}
                           placeholder="yourhandle"
                           required
                         />
@@ -1056,6 +1210,8 @@ function App() {
                       className="form-textarea"
                       value={formData.projectDetails}
                       onChange={handleInputChange}
+                      onFocus={() => handleFieldFocus('projectDetails', 2)}
+                      onBlur={(e) => handleFieldBlur('projectDetails', 2, e.target.value)}
                       placeholder="Share any specific goals, timelines, or requirements..."
                       rows={3}
                       required
@@ -1072,7 +1228,7 @@ function App() {
                     <button
                       type="button"
                       className="btn-form-back"
-                      onClick={() => setCurrentStep(1)}
+                      onClick={handlePrevStep}
                     >
                       ← Go Back
                     </button>
@@ -1093,8 +1249,7 @@ function App() {
                   </div>
                 </div>
               )}
-            </form>
-          )}
+          </form>
         </div>
       </section>
 

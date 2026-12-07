@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react'
+import { StrictMode, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import './index.css'
@@ -7,7 +7,23 @@ import Careers from './pages/Careers.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import Terms from './pages/Terms.jsx'
 import Contact from './pages/Contact.jsx'
+import ThankYou from './pages/ThankYou.jsx'
 import LoadingScreen from './components/LoadingScreen.jsx'
+import { trackPixelStandard } from './utils/metaPixel.js'
+
+function MetaPixelRouteTracker() {
+  const { pathname } = useLocation();
+  const prevPathRef = useRef(pathname);
+
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      trackPixelStandard('PageView');
+    }
+  }, [pathname]);
+
+  return null;
+}
 
 function ScrollHandler() {
   const { pathname, hash } = useLocation();
@@ -63,6 +79,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <LoadingScreen />
       <ScrollHandler />
+      <MetaPixelRouteTracker />
       <Routes>
         <Route path="/" element={<App />} />
         
@@ -81,6 +98,8 @@ createRoot(document.getElementById('root')).render(
         <Route path="/terms-and-conditions" element={<Terms />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/contact-us" element={<Contact />} />
+        <Route path="/thank-you" element={<ThankYou />} />
+        <Route path="/thanks" element={<Navigate to="/thank-you" replace />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
