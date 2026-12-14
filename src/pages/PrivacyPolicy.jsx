@@ -121,7 +121,16 @@ export default function PrivacyPolicy() {
             <div className="section-body">
               <h2 className="policy-section-heading">Cookies & Performance Analytics</h2>
               <p className="policy-paragraph">
-                Our website utilizes standard session cookies to remember preferences and track aggregate performance metrics. You can control or disable cookies at any time through your individual browser settings without losing access to primary site content.
+                Our website utilizes standard session cookies to remember preferences and track aggregate performance metrics. You can control or disable cookies at any time through your individual browser settings without losing access to primary{' '}
+                <a
+                  href="https://commufly.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="policy-inline-link"
+                >
+                  site
+                </a>{' '}
+                content.
               </p>
             </div>
           </article>

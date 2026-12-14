@@ -257,6 +257,11 @@
   color: #b91c1c;
 }
 
+.policy-inline-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 /* Mobile Responsiveness */
 @media (max-width: 768px) {
   .privacy-nav-inner {
