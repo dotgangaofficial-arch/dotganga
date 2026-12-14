@@ -153,9 +153,9 @@ const helpOptions = [
 ];
 
 const budgetStages = [
-  { id: '50k-150k', label: '₹50K – ₹1.5L', sub: 'Growth' },
-  { id: '150k-300k', label: '₹1.5L – ₹3L', sub: 'Scale' },
-  { id: '300k-plus', label: '₹3L+', sub: 'Established' },
+  { id: '50k-150k', label: '₹50K – ₹1.5L', sub: 'Starter' },
+  { id: '150k-300k', label: '₹1.5L – ₹3L', sub: 'Growth' },
+  { id: '300k-plus', label: '₹3L+', sub: 'Full-Scale' },
 ];
 
 const initialFormData = {
@@ -404,7 +404,7 @@ function App() {
         services_needed: servicesNeeded,
         website: formattedWebsite || 'Not provided',
         instagram: formattedInstagram,
-        approximate_budget_stage: formattedBudgetStage,
+        estimated_marketing_budget: formattedBudgetStage,
         project_brief_goals: projectDetails || 'Not provided'
       };
 
@@ -1180,7 +1180,7 @@ function App() {
                   </div>
 
                   <div className="input-group">
-                    <label>APPROXIMATE BUDGET / STAGE <span className="label-optional">(Optional)</span></label>
+                    <label>ESTIMATED MARKETING BUDGET <span className="label-optional">(Optional)</span></label>
                     <div className="stage-chips-grid">
                       {budgetStages.map((stage) => {
                         const isSelected = formData.brandStage === stage.label;
