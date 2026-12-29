@@ -169,7 +169,7 @@ export default function Contact() {
               <span className="contact-card-tag">HEADQUARTERS</span>
               <h2 className="contact-card-title">Our Location</h2>
               <p className="contact-card-desc">
-                DotGanga - Your Marketing Agency (Jodhpur, Rajasthan, India)
+                DotGanga - Your Marketing Agency (3rd Floor, 379, 5th C Rd, opposite Sardarpura Police Station, Sardarpura, Jodhpur, Rajasthan 342001)
               </p>
             </div>
 
