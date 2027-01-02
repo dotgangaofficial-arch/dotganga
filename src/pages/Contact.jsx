@@ -175,7 +175,7 @@ export default function Contact() {
 
             <div className="map-embed-wrapper">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4572.709090031422!2d73.0672117!3d26.3196208!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39418da1e4d28cf3%3A0xe63123b0ba654110!2sDotGanga%20-%20Your%20Marketing%20Agency%20(Jodhpur)!5e1!3m2!1sen!2sin!4v1788178018639!5m2!1sen!2sin"
+                src=https://www.google.com/maps/place/DotGanga+-+Your+Marketing+Agency+(Jodhpur)/@26.2764828,73.0062559,17z/data=!4m6!3m5!1s0x39418da1e4d28cf3:0xe63123b0ba654110!8m2!3d26.2764973!4d73.0087557!16s%2Fg%2F11ykd4hyvq?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D
                 width="100%"
                 height="320"
                 style={{ border: 0, display: 'block' }}
