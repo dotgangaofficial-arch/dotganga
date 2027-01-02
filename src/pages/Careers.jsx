@@ -53,7 +53,7 @@ export default function Careers() {
 
           <div className="careers-status-pill">
             <span className="status-pulse-dot"></span>
-            <span>Currently No Active Openings</span>
+            <span>We Are Hiring</span>
           </div>
         </section>
 
